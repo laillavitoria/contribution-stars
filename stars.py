@@ -1,5 +1,6 @@
 import os           
 import requests
+import random
 
 URL = "https://api.github.com/graphql"
 CELL = 14   
@@ -72,7 +73,12 @@ def star_svg(star):
          f"Q {x - a} {y + b} {x - w} {y} "            
          f"Q {x - a} {y - b} {x} {y - h} Z")  
     opacity = OPACITY[star["level"]]
-    return f'<path d="{d}" fill="#fff7c2" fill-opacity="{opacity}"/>'
+    dur = random.uniform(2.5, 5)
+    begin = random.uniform(0, dur)
+    return (f'<path d="{d}" fill="#fff7c2" fill-opacity="{opacity}">'
+            f'<animate attributeName="opacity" values="1;0.2;1" dur="{dur:.2f}s" '
+            f'begin="{begin:.2f}s" repeatCount="indefinite"/>'
+            f'</path>')
 
 def to_svg(stars):
     width = stars[-1]["x"] + MARGIN
