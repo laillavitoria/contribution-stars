@@ -4,7 +4,9 @@ import requests
 URL = "https://api.github.com/graphql"
 CELL = 14   
 MARGIN = 10  
-RADIUS = [1, 2, 3, 4, 5]   
+SIZE = [1.5, 3, 4.5, 6, 7.5]  
+OPACITY = [0.35, 1, 1, 1, 1]  
+K = 0.3                       
 
 QUERY = """
 query($login: String!) {
@@ -60,8 +62,17 @@ def to_stars(calendar):
     return stars
 
 def star_svg(star):
-    r = RADIUS[star["level"]]
-    return f'<circle cx="{star["x"]}" cy="{star["y"]}" r="{r}" fill="#fff7c2"/>'
+    x, y = star["x"], star["y"]
+    h = SIZE[star["level"]]      
+    w = h * 0.75                 
+    a, b = w * K, h * K         
+    d = (f"M {x} {y - h} "                    
+         f"Q {x + a} {y - b} {x + w} {y} "  
+         f"Q {x + a} {y + b} {x} {y + h} "           
+         f"Q {x - a} {y + b} {x - w} {y} "            
+         f"Q {x - a} {y - b} {x} {y - h} Z")  
+    opacity = OPACITY[star["level"]]
+    return f'<path d="{d}" fill="#fff7c2" fill-opacity="{opacity}"/>'
 
 def to_svg(stars):
     width = stars[-1]["x"] + MARGIN
